@@ -9,6 +9,7 @@ export { default as KitAlert } from './components/KitAlert.vue';
 export { default as KitAvatar } from './components/KitAvatar.vue';
 export { default as KitButton } from './components/KitButton.vue';
 export { default as KitEmpty } from './components/KitEmpty.vue';
+export { default as KitLink } from './components/KitLink.vue';
 export { default as KitLoadingOverlay } from './components/KitLoadingOverlay.vue';
 export { default as KitPagination } from './components/KitPagination.vue';
 export { default as KitSelect } from './components/KitSelect.vue';

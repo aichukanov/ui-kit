@@ -357,6 +357,15 @@ const rootAttrs = computed(() => {
 	color: var(--kit-button-fill-active);
 }
 
+/* У default fill-active — светлая подложка (bg-tertiary), а не тёмный тон
+   цвета: текст на нажатии почти исчезал. Темнеет, как у plain default. */
+.kit-button--text.kit-button--variant-default:active:not(
+		:disabled,
+		.is-disabled
+	) {
+	color: var(--kit-color-text-heading);
+}
+
 /* === appearance: link — ведёт себя как ссылка в тексте === */
 .kit-button--link {
 	height: auto;
