@@ -56,6 +56,15 @@
 	--kit-color-danger-solid: var(--kit-color-danger-dark); /* #991b1b, 8.31:1 */
 	--kit-color-danger-solid-hover: #b91c1c; /* 6.47:1 */
 	--kit-color-danger-solid-active: #7f1d1d; /* 10.02:1 */
+	/* Сплошные заливки для цветовых меток вне вариантов действия (группы
+	   мест на карте). secondary — затемнённый --kit-color-secondary: исходный
+	   #06b6d4 с белым даёт 2.43:1; neutral — серый. Тот же расчёт на белом. */
+	--kit-color-secondary-solid: #0e7490; /* 5.36:1 */
+	--kit-color-secondary-solid-hover: #0c7d99; /* 4.76:1 */
+	--kit-color-secondary-solid-active: #164e63; /* 9.11:1 */
+	--kit-color-neutral-solid: #475569; /* 7.58:1 */
+	--kit-color-neutral-solid-hover: #64748b; /* 4.76:1 */
+	--kit-color-neutral-solid-active: #1e293b; /* 14.63:1 */
 	--kit-color-text-on-solid: #ffffff;
 
 	--kit-color-text-heading: #0f172a;
