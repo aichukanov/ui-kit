@@ -1,6 +1,6 @@
 {
 	"name": "@ach/ui-kit",
-	"version": "0.2.4",
+	"version": "0.2.5",
 	"description": "Общая дизайн-система: токены, контролы, composables",
 	"license": "UNLICENSED",
 	"type": "module",
@@ -19,6 +19,7 @@
 		"./element-plus-bridge.css": "./src/styles/element-plus-bridge.css",
 		"./components/*": "./src/components/*",
 		"./avatar-colors": "./src/avatar-colors.ts",
+		"./floating": "./src/floating.ts",
 		"./icons": "./src/icons/index.ts",
 		"./icons/*": "./src/icons/*"
 	},

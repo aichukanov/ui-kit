@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useAttrs, type Component } from 'vue';
+import { computed, useAttrs, useSlots, type Component } from 'vue';
 import KitIconSpinner from '../icons/icon-spinner.vue';
 
 /**
@@ -15,15 +15,21 @@ import KitIconSpinner from '../icons/icon-spinner.vue';
  * иначе краулер туда не попадёт, а «открыть в новой вкладке» и копирование
  * адреса не сработают. Поэтому `href` переключает корневой элемент на `<a>`,
  * а `as` позволяет отдать его компоненту-ссылке приложения (`NuxtLink`,
- * `RouterLink`) — своего роутинга у пакета нет и быть не может. Раньше это
- * измерение существовало только на вид: `appearance="link"` красил `<button>`
- * ссылкой, и разметка врала.
+ * `RouterLink`) — своего роутинга у пакета нет и быть не может.
+ *
+ * `appearance="link"` — псевдоссылка: `<button>` видом ссылки, выполняет код
+ * и никуда не ведёт. С `href`/`as` не сочетается: переход видом ссылки —
+ * `KitLink`.
  */
 const props = withDefaults(
 	defineProps<{
 		variant?: 'default' | 'primary' | 'success' | 'warning' | 'danger';
 		appearance?: 'solid' | 'plain' | 'text' | 'link';
-		size?: 'small' | 'default' | 'large';
+		/**
+		 * small 24 · default 32 (40 на тач-экране) · large 40 · xl 48 px.
+		 * xl — крупное главное действие: «Позвонить», вход через соцсети.
+		 */
+		size?: 'small' | 'default' | 'large' | 'xl';
 		type?: 'button' | 'submit' | 'reset';
 		/** Адрес перехода: корень становится `<a href>`. */
 		href?: string;
@@ -37,6 +43,17 @@ const props = withDefaults(
 		disabled?: boolean;
 		round?: boolean;
 		block?: boolean;
+		/**
+		 * Квадрат: ширина равна высоте. Кнопка из одной иконки квадратная сама;
+		 * проп — для короткой подписи в один знак (буква алфавитного указателя).
+		 */
+		square?: boolean;
+		/**
+		 * start — кнопка-строка: подпись слева и переносится, высота растёт
+		 * по содержимому (не меньше высоты размера). Для пунктов списка,
+		 * строк-разделов и ссылок с длинной подписью.
+		 */
+		align?: 'center' | 'start';
 		/** Иконка перед текстом. Альтернатива — слот #icon. */
 		icon?: Component;
 		/** Иконка после текста: стрелка перехода. Слот — #icon-right. */
@@ -53,12 +70,22 @@ const props = withDefaults(
 		disabled: false,
 		round: false,
 		block: false,
+		square: false,
+		align: 'center',
 		icon: undefined,
 		iconRight: undefined,
 	},
 );
 
 const isDisabled = computed(() => props.disabled || props.loading);
+
+/*
+ * Кнопка без подписи — иконка — квадратная: цель нажатия равна высоте
+ * кнопки, а не ширине глифа. Раньше каждое приложение добивалось этого
+ * своим `width: 40px; padding: 0` на месте.
+ */
+const slots = useSlots();
+const isSquare = computed(() => props.square || !slots.default);
 
 /**
  * Выключенная ссылка — это `<a>` БЕЗ адреса и без компонента-ссылки.
@@ -101,7 +128,13 @@ const rootAttrs = computed(() => {
 			`kit-button--variant-${variant}`,
 			`kit-button--${appearance}`,
 			`kit-button--size-${size}`,
-			{ 'is-round': round, 'is-block': block, 'is-disabled': isDisabled },
+			{
+				'kit-button--align-start': align === 'start',
+				'is-round': round,
+				'is-block': block,
+				'is-square': isSquare,
+				'is-disabled': isDisabled,
+			},
 		]"
 		:type="isButton ? type : undefined"
 		:href="isButton || isDisabled ? undefined : href"
@@ -209,6 +242,11 @@ const rootAttrs = computed(() => {
 	width: 100%;
 }
 
+.kit-button.is-square {
+	aspect-ratio: 1;
+	padding-inline: 0;
+}
+
 .kit-button.is-round {
 	border-radius: var(--kit-border-radius-pill);
 }
@@ -240,24 +278,47 @@ const rootAttrs = computed(() => {
 	}
 }
 
-/* === Размеры: метрики Element Plus, чтобы миграция не двигала вёрстку === */
+/*
+ * === Размеры: метрики Element Plus, чтобы миграция не двигала вёрстку ===
+ * Высота живёт в --kit-button-height: её же берёт min-height кнопки-строки.
+ */
 .kit-button--size-small {
-	height: 24px;
+	--kit-button-height: 24px;
+	height: var(--kit-button-height);
 	padding: 0 11px;
 	font-size: var(--kit-font-size-xs);
 	border-radius: var(--kit-border-radius-sm);
 }
 
 .kit-button--size-default {
-	height: 32px;
+	--kit-button-height: 32px;
+	height: var(--kit-button-height);
 	padding: 0 15px;
 	font-size: var(--kit-font-size-sm);
 }
 
 .kit-button--size-large {
-	height: 40px;
+	--kit-button-height: 40px;
+	height: var(--kit-button-height);
 	padding: 0 19px;
 	font-size: var(--kit-font-size-sm);
+}
+
+.kit-button--size-xl {
+	--kit-button-height: 48px;
+	height: var(--kit-button-height);
+	padding: 0 var(--kit-spacing-xl);
+	font-size: var(--kit-font-size-base);
+}
+
+/*
+ * Пальцем в 32 px не попасть: на тач-экране обычная кнопка — 40 px, как
+ * large. Мышь (pointer: fine) оставляет плотные 32.
+ */
+@media (pointer: coarse) {
+	.kit-button--size-default {
+		--kit-button-height: 40px;
+	}
 }
 
 /* === appearance: solid — залитая кнопка === */
@@ -342,8 +403,14 @@ const rootAttrs = computed(() => {
 	color: var(--kit-button-fill-active);
 }
 
-/* === appearance: text — без рамки и фона === */
+/*
+ * === appearance: text — без рамки и фона ===
+ * Боковой отступ 8 px на всех размерах: подпись стоит почти вровень с
+ * текстом колонки, а подложка ховера облегает её. Отступ залитой кнопки
+ * (15/19 px) у текстовой читался как сдвиг внутрь.
+ */
 .kit-button--text {
+	padding-inline: var(--kit-spacing-sm);
 	background-color: transparent;
 	border-color: transparent;
 	color: var(--kit-button-accent);
@@ -364,6 +431,35 @@ const rootAttrs = computed(() => {
 		.is-disabled
 	) {
 	color: var(--kit-color-text-heading);
+}
+
+/*
+ * Текущий пункт — раздел в меню шапки, вкладка, выбранный пункт меню:
+ * бледная подложка и тёмный акцент. Состояние берётся из aria-current,
+ * поэтому вид и озвучка не расходятся. Переключатели (aria-pressed) так
+ * не красятся: «Скрыть карту» нажата почти всегда.
+ */
+.kit-button--text[aria-current]:not([aria-current='false']) {
+	background-color: var(--kit-color-primary-bg);
+	color: var(--kit-color-primary-dark);
+}
+
+/* === Кнопка-строка (align="start") === */
+.kit-button--align-start {
+	justify-content: flex-start;
+	height: auto;
+	min-height: var(--kit-button-height);
+	padding-block: var(--kit-spacing-sm);
+	line-height: 1.3;
+	white-space: normal;
+	text-align: start;
+}
+
+/* Подпись занимает строку: содержимое слота может разнести края (заголовок
+   слева, шеврон справа) и сжаться с переносом, а не вылезти за кнопку */
+.kit-button--align-start .kit-button__label {
+	flex: 1 1 auto;
+	min-width: 0;
 }
 
 /* === appearance: link — ведёт себя как ссылка в тексте === */

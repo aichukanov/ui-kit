@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
+import KitIconChevronDown from '../icons/icon-chevron-down.vue';
 import KitIconClose from '../icons/icon-close.vue';
+import { visibleArea } from '../floating';
 
 /**
  * Выпадающий список с поиском.
@@ -187,34 +189,6 @@ function isSelected(value: Value) {
 
 /* Зазор между триггером и панелью */
 const GAP = 4;
-
-/*
- * Область, в которой панель видна целиком. window.innerWidth не годится:
- * он включает полосу прокрутки, и панель уходила под неё правым краем.
- * Прокручиваться может и не документ, а body (overflow-y: auto, как в docta,
- * ещё и со scrollbar-gutter: stable) — тогда полоса живёт внутри body,
- * и границу даёт его clientWidth.
- */
-function visibleArea() {
-	const doc = document.documentElement;
-	let right = doc.clientWidth;
-	let bottom = doc.clientHeight;
-	const body = document.body;
-	const overflow = getComputedStyle(body);
-	if (/auto|scroll/.test(overflow.overflowY)) {
-		right = Math.min(
-			right,
-			body.getBoundingClientRect().left + body.clientWidth,
-		);
-	}
-	if (/auto|scroll/.test(overflow.overflowX)) {
-		bottom = Math.min(
-			bottom,
-			body.getBoundingClientRect().top + body.clientHeight,
-		);
-	}
-	return { right, bottom };
-}
 
 /*
  * Позиция считается от прямоугольника триггера, без popper: список
@@ -564,15 +538,7 @@ const inputPlaceholder = computed(() => {
 			</button>
 
 			<span class="kit-select__arrow" aria-hidden="true">
-				<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none">
-					<path
-						d="M6 9l6 6 6-6"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-					/>
-				</svg>
+				<KitIconChevronDown />
 			</span>
 		</div>
 

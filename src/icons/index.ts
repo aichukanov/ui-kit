@@ -14,3 +14,4 @@ export { default as KitIconInfo } from './icon-info.vue';
 export { default as KitIconSpinner } from './icon-spinner.vue';
 export { default as KitIconChevronLeft } from './icon-chevron-left.vue';
 export { default as KitIconChevronRight } from './icon-chevron-right.vue';
+export { default as KitIconChevronDown } from './icon-chevron-down.vue';
