@@ -54,6 +54,11 @@ const props = withDefaults(
 		 * строк-разделов и ссылок с длинной подписью.
 		 */
 		align?: 'center' | 'start';
+		/**
+		 * Кнопка парит над содержимым (поверх карты, у края экрана): крупная
+		 * тень отделяет её от любого фона под ней.
+		 */
+		elevated?: boolean;
 		/** Иконка перед текстом. Альтернатива — слот #icon. */
 		icon?: Component;
 		/** Иконка после текста: стрелка перехода. Слот — #icon-right. */
@@ -72,6 +77,7 @@ const props = withDefaults(
 		block: false,
 		square: false,
 		align: 'center',
+		elevated: false,
 		icon: undefined,
 		iconRight: undefined,
 	},
@@ -132,6 +138,7 @@ const rootAttrs = computed(() => {
 				'kit-button--align-start': align === 'start',
 				'is-round': round,
 				'is-block': block,
+				'is-elevated': elevated,
 				'is-square': isSquare,
 				'is-disabled': isDisabled,
 			},
@@ -249,6 +256,11 @@ const rootAttrs = computed(() => {
 
 .kit-button.is-round {
 	border-radius: var(--kit-border-radius-pill);
+}
+
+/* Нажатие гасит тень, как у solid: правило :active сильнее */
+.kit-button.is-elevated {
+	box-shadow: var(--kit-shadow-lg);
 }
 
 .kit-button__icon {

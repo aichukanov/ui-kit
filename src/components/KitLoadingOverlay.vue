@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import KitIconSpinner from '../icons/icon-spinner.vue';
+import KitLoading from './KitLoading.vue';
 
 /**
  * Замена директивы `v-loading`: обёртка вокруг блока, который перезагружается
@@ -24,10 +24,7 @@ withDefaults(
 		<slot />
 		<Transition name="kit-loading-fade">
 			<div v-if="loading" class="kit-loading-overlay__veil">
-				<span class="kit-loading-overlay__spinner"><KitIconSpinner /></span>
-				<span v-if="label" class="kit-loading-overlay__label">
-					{{ label }}
-				</span>
+				<KitLoading :label="label" />
 			</div>
 		</Transition>
 	</div>
@@ -43,26 +40,13 @@ withDefaults(
 	inset: 0;
 	z-index: var(--kit-z-raised);
 	display: flex;
-	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: var(--kit-spacing-sm);
 	/*
 	 * Полупрозрачная вуаль: под ней виден прежний контент, но клики по нему
 	 * перехватываются — иначе можно нажать на элемент, который сейчас заменят.
 	 */
 	background-color: rgb(255 255 255 / 75%);
-	color: var(--kit-color-primary);
-}
-
-.kit-loading-overlay__spinner {
-	display: inline-flex;
-	font-size: var(--kit-font-size-3xl);
-}
-
-.kit-loading-overlay__label {
-	color: var(--kit-color-text-secondary);
-	font-size: var(--kit-font-size-sm);
 }
 
 .kit-loading-fade-enter-active,

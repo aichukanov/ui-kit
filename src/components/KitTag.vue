@@ -1,39 +1,67 @@
 <script setup lang="ts">
+import { computed, type Component } from 'vue';
+
 /**
- * Неинтерактивная метка: статус, категория, признак.
+ * Метка: статус, категория, признак.
  *
- * Если по метке нужно кликать — это кнопка, а не тег: берите KitButton
- * с size="small" и appearance="plain".
+ * Метка-переход («Осторожно» → раздел репутации) — `href` или `as`
+ * (NuxtLink, RouterLink), как у KitButton и KitLink: корень становится
+ * ссылкой, курсор, подчёркивание при наведении и фокус задаёт пакет.
+ * Метка-действие (снять фильтр) — это кнопка: KitButton.
+ *
+ * truncate — длинная подпись обрезается многоточием по ширине контейнера.
+ * Не по умолчанию: подпись тогда уходит в отдельную обёртку, и соседнее
+ * содержимое слота (кнопка-крестик в метке фильтра) оказалось бы внутри
+ * обрезаемого текста.
  */
-withDefaults(
+const props = withDefaults(
 	defineProps<{
 		variant?: 'default' | 'primary' | 'success' | 'warning' | 'danger';
 		/** light — бледная заливка, solid — сплошная, plain — только контур. */
 		appearance?: 'light' | 'solid' | 'plain';
 		size?: 'small' | 'default' | 'large';
 		round?: boolean;
+		/** Обрезать длинную подпись многоточием. */
+		truncate?: boolean;
+		/** Адрес перехода: корень становится `<a href>`. */
+		href?: string;
+		/** Компонент-ссылка приложения; его `to` доезжает атрибутом. */
+		as?: string | Component;
 	}>(),
 	{
 		variant: 'default',
 		appearance: 'light',
 		size: 'default',
 		round: false,
+		truncate: false,
+		href: undefined,
+		as: undefined,
 	},
 );
+
+const tag = computed(() => props.as ?? (props.href ? 'a' : 'span'));
+const isLink = computed(() => tag.value !== 'span');
 </script>
 
 <template>
-	<span
+	<component
+		:is="tag"
+		:href="href"
 		class="kit-tag"
 		:class="[
 			`kit-tag--variant-${variant}`,
 			`kit-tag--${appearance}`,
 			`kit-tag--size-${size}`,
-			{ 'is-round': round },
+			{
+				'is-round': round,
+				'kit-tag--link': isLink,
+				'kit-tag--truncate': truncate,
+			},
 		]"
 	>
-		<slot />
-	</span>
+		<span v-if="truncate" class="kit-tag__label"><slot /></span>
+		<slot v-else />
+	</component>
 </template>
 
 <style scoped>
@@ -104,6 +132,39 @@ withDefaults(
 	height: 32px;
 	padding: 0 var(--kit-spacing-md);
 	font-size: var(--kit-font-size-sm);
+}
+
+/*
+ * Обрезка: у inline-flex голый текст — анонимный флекс-элемент, и
+ * text-overflow на корне не срабатывает; поэтому подпись в своей обёртке.
+ */
+.kit-tag--truncate {
+	max-width: 100%;
+}
+
+.kit-tag__label {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	/* line-height 1 корня срезал бы выносные элементы букв */
+	line-height: 1.2;
+}
+
+/* Метка-переход: подчёркивание на наведении — отклик нажимаемого */
+.kit-tag--link {
+	text-decoration: none;
+	text-underline-offset: 0.15em;
+	cursor: pointer;
+}
+
+.kit-tag--link:hover {
+	text-decoration: underline;
+}
+
+.kit-tag--link:focus-visible {
+	outline: 2px solid var(--kit-color-primary);
+	outline-offset: 2px;
 }
 
 .kit-tag.is-round {

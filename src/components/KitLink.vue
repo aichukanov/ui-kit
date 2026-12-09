@@ -25,6 +25,10 @@ import type { Component } from 'vue';
  * межстрочный интервал. Ссылка с иконкой не переносится вместе с текстом
  * (inline-flex), иконка не подчёркивается и скрыта от скринридера.
  *
+ * standalone — ссылка стоит отдельно (строка списка, заголовок пункта), а не
+ * внутри предложения: цель нажатия не меньше 24 px (WCAG 2.5.8). Ссылке в
+ * тексте это не нужно — её высоту задаёт строка, и норма её освобождает.
+ *
  * Переход по роутеру — через `as` (NuxtLink, RouterLink), как у KitButton:
  * своего роутинга у пакета нет.
  */
@@ -32,6 +36,8 @@ withDefaults(
 	defineProps<{
 		variant?: 'default' | 'primary';
 		size?: 'default' | 'large';
+		/** Ссылка вне предложения: высота не меньше 24 px. */
+		standalone?: boolean;
 		href?: string;
 		/** Компонент-ссылка приложения; его `to` доезжает атрибутом. */
 		as?: string | Component;
@@ -41,6 +47,7 @@ withDefaults(
 	{
 		variant: 'primary',
 		size: 'default',
+		standalone: false,
 		href: undefined,
 		as: 'a',
 		icon: undefined,
@@ -56,7 +63,10 @@ withDefaults(
 		:class="[
 			`kit-link--variant-${variant}`,
 			`kit-link--size-${size}`,
-			{ 'kit-link--with-icon': icon || $slots.icon },
+			{
+				'kit-link--with-icon': icon || $slots.icon,
+				'kit-link--standalone': standalone,
+			},
 		]"
 	>
 		<span v-if="icon || $slots.icon" class="kit-link__icon" aria-hidden="true">
@@ -113,6 +123,17 @@ withDefaults(
 	padding-block: max(0px, calc((40px - 1lh) / 2));
 	font-size: var(--kit-font-size-sm);
 	font-weight: var(--kit-font-weight-medium);
+}
+
+/*
+ * Отдельная ссылка — 24 px по WCAG 2.5.8. Текст по центру высоты: в две
+ * строки ссылка просто растёт. large и так выше.
+ */
+.kit-link--standalone {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	min-height: 24px;
 }
 
 /*
