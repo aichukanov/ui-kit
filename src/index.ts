@@ -9,6 +9,9 @@ export { default as KitActionMenu } from './components/KitActionMenu.vue';
 export { default as KitAlert } from './components/KitAlert.vue';
 export { default as KitAvatar } from './components/KitAvatar.vue';
 export { default as KitButton } from './components/KitButton.vue';
+export { default as KitContactRow } from './components/KitContactRow.vue';
+export { default as KitContacts } from './components/KitContacts.vue';
+export { default as KitCopyButton } from './components/KitCopyButton.vue';
 export { default as KitEmpty } from './components/KitEmpty.vue';
 export { default as KitLink } from './components/KitLink.vue';
 export { default as KitLoading } from './components/KitLoading.vue';
@@ -35,5 +38,14 @@ export type { Toast, ToastOptions, ToastType } from './composables/use-toast';
 
 export { anchorFloating, placeFloating, visibleArea } from './floating';
 export type { FloatingOptions, FloatingPlacement } from './floating';
+
+export type {
+	KitContactChannel,
+	KitContactIcons,
+	KitContactItem,
+	KitContactLabels,
+	KitContactMessenger,
+	KitPhoneChannel,
+} from './contacts';
 
 export * from './icons';
