@@ -27,13 +27,6 @@ const field = ref<HTMLInputElement | HTMLTextAreaElement>();
 const attrs = useAttrs();
 const countId = useId();
 const hasCount = computed(() => props.showCount && props.maxlength != null);
-const minHeight = computed(
-	() => `calc(${props.rows ?? 1}lh + var(--kit-text-field-padding) * 2)`,
-);
-const maxHeight = computed(
-	() =>
-		`calc(${props.maxRows ?? props.rows ?? 1}lh + var(--kit-text-field-padding) * 2)`,
-);
 
 function fieldAttrs() {
 	const {
@@ -152,7 +145,8 @@ defineExpose({ focus });
 	box-sizing: border-box;
 	width: 100%;
 	min-width: 0;
-	min-height: 30px;
+	--kit-text-field-min-height: 30px;
+	min-height: var(--kit-text-field-min-height);
 	padding: var(--kit-text-field-padding) var(--kit-spacing-md);
 	border: 0;
 	border-radius: inherit;
@@ -176,7 +170,7 @@ defineExpose({ focus });
 }
 
 .kit-text-field--large .kit-text-field__input {
-	min-height: 38px;
+	--kit-text-field-min-height: 38px;
 }
 
 .kit-text-field__textarea {
@@ -185,8 +179,15 @@ defineExpose({ focus });
 
 .kit-text-field__textarea--grow {
 	field-sizing: content;
-	min-height: v-bind(minHeight);
-	max-height: v-bind(maxHeight);
+	/* Vue задаёт переменные v-bind на корне. Отступы и lh вычисляем
+	   на самом поле, где заданы padding и line-height. */
+	min-height: max(
+		var(--kit-text-field-min-height),
+		calc(v-bind('props.rows') * 1lh + 2 * var(--kit-text-field-padding))
+	);
+	max-height: calc(
+		v-bind('props.maxRows') * 1lh + 2 * var(--kit-text-field-padding)
+	);
 }
 
 .kit-text-field__clear {

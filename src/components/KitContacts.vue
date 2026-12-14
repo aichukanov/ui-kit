@@ -10,6 +10,7 @@ import {
 import KitButton from './KitButton.vue';
 import KitContactRow from './KitContactRow.vue';
 import KitCopyButton from './KitCopyButton.vue';
+import KitTooltip from './KitTooltip.vue';
 
 const props = defineProps<{
 	items: readonly KitContactItem[];
@@ -40,26 +41,33 @@ const rows = computed(() => props.items.map(contactRow));
 			@activate="emit('activate', row.type)"
 		>
 			<template v-if="row.type === 'phone' || row.type === 'email'" #actions>
-				<KitButton
+				<KitTooltip
 					v-for="action in row.actions"
 					:key="action.channel"
-					appearance="text"
-					size="large"
-					:href="action.href"
-					:target="action.channel === 'viber' ? undefined : '_blank'"
-					:rel="action.channel === 'viber' ? undefined : 'noopener noreferrer'"
-					:title="labels[action.channel]"
-					:aria-label="`${labels[action.channel]} ${row.text}`"
-					@click="emit('activate', action.channel)"
+					:content="labels[action.channel]"
+					v-slot="{ triggerAttrs }"
 				>
-					<template #icon>
-						<component
-							:is="icons[action.channel]"
-							:size="18"
-							aria-hidden="true"
-						/>
-					</template>
-				</KitButton>
+					<KitButton
+						v-bind="triggerAttrs"
+						appearance="text"
+						size="large"
+						:href="action.href"
+						:target="action.channel === 'viber' ? undefined : '_blank'"
+						:rel="
+							action.channel === 'viber' ? undefined : 'noopener noreferrer'
+						"
+						:aria-label="`${labels[action.channel]} ${row.text}`"
+						@click="emit('activate', action.channel)"
+					>
+						<template #icon>
+							<component
+								:is="icons[action.channel]"
+								:size="18"
+								aria-hidden="true"
+							/>
+						</template>
+					</KitButton>
+				</KitTooltip>
 				<KitCopyButton
 					:value="row.value"
 					:icon="icons.copy"

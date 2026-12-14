@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import {
 	AVATAR_TEXT_COLOR,
 	getAvatarColor,
@@ -43,6 +43,7 @@ const props = withDefaults(
  */
 const emit = defineEmits<{ 'photo-state': [hasPhoto: boolean] }>();
 
+const image = ref<HTMLImageElement>();
 const hasPhoto = ref(!!props.photoUrl?.trim());
 const photoSrc = computed(() => props.photoUrl?.trim() || '');
 
@@ -55,9 +56,17 @@ watch(
 );
 
 function onError() {
+	if (!hasPhoto.value) return;
 	hasPhoto.value = false;
 	emit('photo-state', false);
 }
+
+// Браузер мог получить ошибку из SSR-разметки раньше, чем Vue
+// подключил обработчик. Для ещё не загруженных фото ждём события.
+onMounted(() => {
+	const photo = image.value;
+	if (photo?.complete && photo.naturalWidth === 0) onError();
+});
 
 const shownInitials = computed(() => props.initials || getInitials(props.name));
 
@@ -82,6 +91,7 @@ const placeholderStyle = computed(() => ({
 	-->
 	<img
 		v-if="hasPhoto"
+		ref="image"
 		class="kit-avatar"
 		:src="photoSrc"
 		:alt="name"
