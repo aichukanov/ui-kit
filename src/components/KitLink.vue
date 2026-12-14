@@ -11,8 +11,8 @@ import type { Component } from 'vue';
  * а после перехода — фиолетовой.
  *
  * Измерения — по словарю пакета:
- *  - variant — цвет: primary (акцент) или default (вторичный текст,
- *    например «Договор до …» рядом с основной ссылкой),
+ *  - variant — primary (акцент), default (вторичный текст) или heading
+ *    (заголовок с иконкой перехода после текста, высота от 40 px),
  *  - size — default: ссылка в строке текста, шрифт и вес берёт от него;
  *    large: ссылка отдельной строкой рядом с кнопками — метрики
  *    KitButton size="large" (шрифт sm, вес medium, цель нажатия 40 px).
@@ -20,7 +20,8 @@ import type { Component } from 'vue';
  * Вид ссылки целиком задаёт пакет: приложение не правит ей шрифт, вес и
  * цвет. Выглядит плохо — правится здесь.
  *
- * Иконка перед текстом — проп `icon` или слот `#icon`, как у KitButton.
+ * Иконка — проп `icon` или слот `#icon`. У заголовка идёт после текста,
+ * у остальных ссылок — перед ним.
  * Только у ссылки, стоящей отдельно: внутри предложения иконка ломает
  * межстрочный интервал. Ссылка с иконкой не переносится вместе с текстом
  * (inline-flex), иконка не подчёркивается и скрыта от скринридера.
@@ -34,19 +35,22 @@ import type { Component } from 'vue';
  */
 withDefaults(
 	defineProps<{
-		variant?: 'default' | 'primary';
+		variant?: 'default' | 'primary' | 'heading';
 		size?: 'default' | 'large';
+		/** Вся карточка ведёт по ссылке. Родитель задаёт position: relative. */
+		stretched?: boolean;
 		/** Ссылка вне предложения: высота не меньше 24 px. */
 		standalone?: boolean;
 		href?: string;
 		/** Компонент-ссылка приложения; его `to` доезжает атрибутом. */
 		as?: string | Component;
-		/** Иконка перед текстом. Альтернатива — слот #icon. */
+		/** Иконка ссылки. Альтернатива — слот #icon. */
 		icon?: Component;
 	}>(),
 	{
 		variant: 'primary',
 		size: 'default',
+		stretched: false,
 		standalone: false,
 		href: undefined,
 		as: 'a',
@@ -64,15 +68,30 @@ withDefaults(
 			`kit-link--variant-${variant}`,
 			`kit-link--size-${size}`,
 			{
-				'kit-link--with-icon': icon || $slots.icon,
+				'kit-link--with-icon': variant !== 'heading' && (icon || $slots.icon),
 				'kit-link--standalone': standalone,
+				'kit-link--stretched': stretched,
 			},
 		]"
 	>
-		<span v-if="icon || $slots.icon" class="kit-link__icon" aria-hidden="true">
-			<slot name="icon"><component :is="icon" /></slot>
+		<span v-if="variant === 'heading'">
+			<slot /><span
+				v-if="icon || $slots.icon"
+				class="kit-link__arrow"
+				aria-hidden="true"
+				><slot name="icon"><component :is="icon" /></slot
+			></span>
 		</span>
-		<slot />
+		<template v-else>
+			<span
+				v-if="icon || $slots.icon"
+				class="kit-link__icon"
+				aria-hidden="true"
+			>
+				<slot name="icon"><component :is="icon" /></slot>
+			</span>
+			<slot />
+		</template>
 	</component>
 </template>
 
@@ -134,6 +153,51 @@ withDefaults(
 	align-items: center;
 	box-sizing: border-box;
 	min-height: 24px;
+}
+
+/* Шрифт заголовка наследуется от h2/h3. Стрелка остаётся в конце
+   последней строки, даже если текст содержит подсветку поиска. */
+.kit-link--variant-heading {
+	--kit-link-color: var(--kit-color-text-heading);
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	min-width: 0;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	text-decoration: none;
+}
+
+.kit-link--variant-heading:is(:hover, :focus-visible) {
+	color: var(--kit-link-color-hover);
+	text-decoration: underline;
+}
+
+.kit-link__arrow {
+	color: var(--kit-color-primary);
+	vertical-align: -0.3em;
+	white-space: nowrap;
+}
+
+/* Не даём браузеру перенести одну стрелку без последнего слова. */
+.kit-link__arrow::before {
+	content: '\2060';
+}
+
+.kit-link--stretched::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: var(--kit-border-radius-lg);
+}
+
+.kit-link--stretched:focus-visible {
+	outline: none;
+}
+
+.kit-link--stretched:focus-visible::after {
+	outline: 2px solid var(--kit-color-primary);
+	outline-offset: 2px;
 }
 
 /*
