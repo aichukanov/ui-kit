@@ -473,8 +473,16 @@ const inputPlaceholder = computed(() => {
 				<slot name="prefix" />
 			</span>
 
-			<div class="kit-select__value">
-				<template v-if="multiple && hasValue">
+			<div
+				class="kit-select__value"
+				:class="{ 'has-selection': multiple && hasValue }"
+			>
+				<slot
+					v-if="multiple && hasValue && $slots.selection"
+					name="selection"
+					:options="selectedOptions"
+				/>
+				<template v-else-if="multiple && hasValue">
 					<span
 						v-for="opt in visibleTags"
 						:key="opt.value"
@@ -589,15 +597,19 @@ const inputPlaceholder = computed(() => {
 					:style="{ maxHeight: `${listMaxHeight}px` }"
 				>
 					<!--
-						v-memo: строка перерисовывается, только если сменилась её
-						активность или выбранность. Без этого движение мыши по списку
-						на 10 000 строк перебирало бы все 10 000 vnode на каждый кадр.
+						Не пересоздаём тысячи строк при движении мыши. Подпись и
+						блокировка могут измениться при том же ключе и выборе.
 					-->
 					<div
 						v-for="(option, index) in filtered"
 						:id="`${uid}-opt-${index}`"
 						:key="option.value"
-						v-memo="[index === activeIndex, isSelected(option.value)]"
+						v-memo="[
+							index === activeIndex,
+							isSelected(option.value),
+							option.label,
+							option.disabled,
+						]"
 						class="kit-select__option"
 						:class="{
 							'is-active': index === activeIndex,
@@ -748,7 +760,7 @@ const inputPlaceholder = computed(() => {
 }
 
 /*
- * Место поля среди тегов решает CSS по состоянию DOM: есть ли теги (:has),
+ * Место поля при множественном выборе зависит от того, есть ли выбор,
  * открыт ли список, есть ли поиск. Плейсхолдер при тегах не показываем —
  * рядом с ними он не помещался и обрезался.
  *
@@ -757,7 +769,7 @@ const inputPlaceholder = computed(() => {
  * рос в высоту ради пустоты. Остаётся фокусируемым — это единственный
  * элемент управления с клавиатуры.
  */
-.kit-select__value:has(.kit-select__tag) .kit-select__input-cell {
+.kit-select__value.has-selection .kit-select__input-cell {
 	position: absolute;
 	width: 1px;
 	height: 1px;
@@ -774,7 +786,7 @@ const inputPlaceholder = computed(() => {
  * только когда текст уже не помещается.
  */
 .kit-select.is-open.is-filterable
-	.kit-select__value:has(.kit-select__tag)
+	.kit-select__value.has-selection
 	.kit-select__input-cell {
 	position: relative;
 	flex: 1 1 0;
@@ -793,7 +805,7 @@ const inputPlaceholder = computed(() => {
  * стоит сразу за последним тегом; с первым символом зеркало даёт ширину.
  */
 .kit-select.is-open.is-filterable
-	.kit-select__value:has(.kit-select__tag)
+	.kit-select__value.has-selection
 	.kit-select__input-cell.is-empty {
 	min-width: 0;
 	margin-left: calc(-1 * var(--kit-spacing-xs));

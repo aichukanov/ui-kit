@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs, useId } from 'vue';
+import { computed, ref, useAttrs, useId, type StyleValue } from 'vue';
 import KitIconClose from '../icons/icon-close.vue';
 import KitButton from './KitButton.vue';
 
@@ -60,7 +60,7 @@ defineExpose({ focus });
 	<div
 		class="kit-text-field"
 		:class="[$attrs.class, { 'kit-text-field--large': size === 'large' }]"
-		:style="$attrs.style"
+		:style="$attrs.style as StyleValue"
 	>
 		<div class="kit-text-field__control">
 			<span
