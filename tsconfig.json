@@ -8,7 +8,7 @@
 		"noEmit": true,
 		"skipLibCheck": true,
 		"esModuleInterop": true,
-		"types": ["vue"]
+		"types": ["vue", "node"]
 	},
 	"include": ["src/**/*.ts", "src/**/*.vue", "nuxt/**/*.ts"]
 }

@@ -46,7 +46,11 @@ withDefaults(
 	 * Полупрозрачная вуаль: под ней виден прежний контент, но клики по нему
 	 * перехватываются — иначе можно нажать на элемент, который сейчас заменят.
 	 */
-	background-color: rgb(255 255 255 / 75%);
+	background-color: color-mix(
+		in srgb,
+		var(--kit-color-bg-primary) 75%,
+		transparent
+	);
 }
 
 .kit-loading-fade-enter-active,

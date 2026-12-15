@@ -52,11 +52,11 @@ withDefaults(
 }
 
 .kit-empty--default .kit-empty__icon {
-	font-size: 48px;
+	font-size: var(--kit-font-size-5xl);
 }
 
 .kit-empty--small .kit-empty__icon {
-	font-size: 32px;
+	font-size: var(--kit-font-size-4xl);
 }
 
 .kit-empty__description {

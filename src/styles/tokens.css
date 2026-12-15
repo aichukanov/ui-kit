@@ -75,9 +75,8 @@
 	--kit-color-text-muted: #64748b;
 	--kit-color-text-light: #94a3b8;
 	--kit-color-text-tertiary: var(--kit-color-text-light);
-	/* Плейсхолдеры заметно светлее текста (#475569 в инпутах) — иначе поле
-	   выглядит заполненным; низкий контраст здесь намеренный */
-	--kit-color-text-placeholder: #a8b3c2;
+	/* 4.76:1 на белом. Введённое значение использует text-primary. */
+	--kit-color-text-placeholder: var(--kit-color-text-muted);
 
 	--kit-color-primary-light: #a5b4fc;
 	/* Янтарный: 3.16:1 на белом, 3.02:1 на bg-secondary (норма 1.4.11 — 3:1).
@@ -154,6 +153,13 @@
 	--kit-font-weight-semibold: 600;
 	--kit-font-weight-bold: 700;
 
+	/* Общая шкала для полей, списков и кнопок в строке формы. */
+	--kit-control-height-small: 24px;
+	--kit-control-height-default: 32px;
+	--kit-control-height-large: 40px;
+	--kit-control-height-xl: 48px;
+	--kit-field-font-size: var(--kit-font-size-sm);
+
 	/* === ГРАНИЦЫ === */
 	--kit-border-width-thin: 1px;
 	--kit-border-width-thick: 3px;
@@ -202,4 +208,17 @@
 	--kit-z-popover: 2100;
 	--kit-z-cookie-consent: 2500;
 	--kit-z-tooltip: 3000;
+}
+
+@media (pointer: coarse) {
+	:root {
+		--kit-control-height-default: var(--kit-control-height-large);
+	}
+}
+
+/* Мелкий шрифт поля вызывает автоматическое увеличение при фокусе в iOS. */
+@media (pointer: coarse), (max-width: 767px) {
+	:root {
+		--kit-field-font-size: var(--kit-font-size-base);
+	}
 }

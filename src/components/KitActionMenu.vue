@@ -103,7 +103,8 @@ watchPostEffect((onCleanup) => {
 		:class="{ 'kit-action-menu--block': block }"
 	>
 		<KitButton
-			:class="[triggerClass, { 'kit-action-menu__trigger--block': block }]"
+			class="kit-action-menu__trigger"
+			:class="triggerClass"
 			:appearance="appearance"
 			:variant="variant"
 			:size="size"
@@ -152,6 +153,7 @@ watchPostEffect((onCleanup) => {
 <style scoped>
 .kit-action-menu {
 	display: inline-flex;
+	max-width: 100%;
 	min-width: 0;
 }
 
@@ -161,6 +163,7 @@ watchPostEffect((onCleanup) => {
 
 .kit-action-menu__label {
 	display: inline-flex;
+	max-width: 100%;
 	align-items: center;
 	gap: var(--kit-spacing-sm);
 }
@@ -174,12 +177,14 @@ watchPostEffect((onCleanup) => {
 	flex: none;
 }
 
-.kit-action-menu__trigger--block {
-	display: grid;
+/* Выше специфичность, чем у .kit-button.is-block независимо от порядка CSS. */
+.kit-action-menu > .kit-action-menu__trigger {
+	display: inline-grid;
+	max-width: 100%;
 	grid-template-columns: minmax(0, 1fr);
 }
 
-.kit-action-menu__trigger--block .kit-action-menu__label {
+.kit-action-menu--block .kit-action-menu__label {
 	display: flex;
 	justify-content: space-between;
 }

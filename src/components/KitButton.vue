@@ -295,7 +295,7 @@ const rootAttrs = computed(() => {
  * Высота живёт в --kit-button-height: её же берёт min-height кнопки-строки.
  */
 .kit-button--size-small {
-	--kit-button-height: 24px;
+	--kit-button-height: var(--kit-control-height-small);
 	height: var(--kit-button-height);
 	padding: 0 11px;
 	font-size: var(--kit-font-size-xs);
@@ -303,34 +303,24 @@ const rootAttrs = computed(() => {
 }
 
 .kit-button--size-default {
-	--kit-button-height: 32px;
+	--kit-button-height: var(--kit-control-height-default);
 	height: var(--kit-button-height);
 	padding: 0 15px;
 	font-size: var(--kit-font-size-sm);
 }
 
 .kit-button--size-large {
-	--kit-button-height: 40px;
+	--kit-button-height: var(--kit-control-height-large);
 	height: var(--kit-button-height);
 	padding: 0 19px;
 	font-size: var(--kit-font-size-sm);
 }
 
 .kit-button--size-xl {
-	--kit-button-height: 48px;
+	--kit-button-height: var(--kit-control-height-xl);
 	height: var(--kit-button-height);
 	padding: 0 var(--kit-spacing-xl);
 	font-size: var(--kit-font-size-base);
-}
-
-/*
- * Пальцем в 32 px не попасть: на тач-экране обычная кнопка — 40 px, как
- * large. Мышь (pointer: fine) оставляет плотные 32.
- */
-@media (pointer: coarse) {
-	.kit-button--size-default {
-		--kit-button-height: 40px;
-	}
 }
 
 /* === appearance: solid — залитая кнопка === */
@@ -470,6 +460,7 @@ const rootAttrs = computed(() => {
 /* Подпись занимает строку: содержимое слота может разнести края (заголовок
    слева, шеврон справа) и сжаться с переносом, а не вылезти за кнопку */
 .kit-button--align-start .kit-button__label {
+	overflow-wrap: anywhere;
 	flex: 1 1 auto;
 	min-width: 0;
 }

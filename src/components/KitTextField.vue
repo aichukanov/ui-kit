@@ -124,7 +124,7 @@ defineExpose({ focus });
 }
 
 .kit-text-field__control:focus-within {
-	outline: var(--kit-border-width-thin) solid var(--kit-color-primary);
+	box-shadow: var(--kit-focus-ring);
 	border-color: var(--kit-color-primary);
 }
 
@@ -145,7 +145,9 @@ defineExpose({ focus });
 	box-sizing: border-box;
 	width: 100%;
 	min-width: 0;
-	--kit-text-field-min-height: 30px;
+	--kit-text-field-min-height: calc(
+		var(--kit-control-height-default) - 2 * var(--kit-border-width-thin)
+	);
 	min-height: var(--kit-text-field-min-height);
 	padding: var(--kit-text-field-padding) var(--kit-spacing-md);
 	border: 0;
@@ -153,8 +155,8 @@ defineExpose({ focus });
 	background-color: transparent;
 	color: var(--kit-color-text-primary);
 	font-family: inherit;
-	font-size: var(--kit-font-size-base);
-	line-height: 1.5;
+	font-size: var(--kit-field-font-size);
+	line-height: 1.25;
 }
 
 .kit-text-field__input:focus {
@@ -162,7 +164,8 @@ defineExpose({ focus });
 }
 
 .kit-text-field__input::placeholder {
-	color: var(--kit-color-text-muted);
+	color: var(--kit-color-text-placeholder);
+	opacity: 1;
 }
 
 .kit-text-field__prefix + .kit-text-field__input {
@@ -170,10 +173,14 @@ defineExpose({ focus });
 }
 
 .kit-text-field--large .kit-text-field__input {
-	--kit-text-field-min-height: 38px;
+	--kit-text-field-min-height: calc(
+		var(--kit-control-height-large) - 2 * var(--kit-border-width-thin)
+	);
 }
 
 .kit-text-field__textarea {
+	font-size: var(--kit-font-size-base);
+	line-height: 1.5;
 	resize: vertical;
 }
 

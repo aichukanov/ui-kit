@@ -280,6 +280,8 @@ const onLinkClick = (event: MouseEvent, page: number) => {
 <style scoped>
 .kit-pagination {
 	display: flex;
+	box-sizing: border-box;
+	max-width: 100%;
 	align-items: center;
 	/* Пейджер живёт в одну строку всегда: вторая строка — это уже не пейджер,
 	   а сыпь из кнопок. Не влезающее срезается медиазапросом ниже. */
@@ -295,7 +297,7 @@ const onLinkClick = (event: MouseEvent, page: number) => {
 	margin: 0;
 	/* Место обводке фокуса: список — контейнер прокрутки (см. ниже), без
 	   отступа outline крайних кнопок срезался бы его краем. */
-	padding: 2px;
+	padding: var(--kit-spacing-xs);
 	list-style: none;
 	/*
 	 * Клапан. Если слоты всё же не помещаются — четырёхзначные номера,
@@ -373,8 +375,15 @@ const onLinkClick = (event: MouseEvent, page: number) => {
  * широким экраном палец такой же.
  */
 @media (hover: none) and (pointer: coarse) {
+	.kit-pagination__cell:has(.kit-pagination__item) {
+		min-width: 36px;
+	}
+
 	.kit-pagination__item {
-		min-width: 44px;
+		/* Семь кнопок без многоточий занимают до 340 px. На узком экране
+		   они сжимаются поровну и сохраняют высоту области нажатия. */
+		width: 44px;
+		min-width: 0;
 		height: 44px;
 	}
 
@@ -400,27 +409,10 @@ const onLinkClick = (event: MouseEvent, page: number) => {
 	}
 }
 
-/*
- * Ниже 320px не помещается и сокращённый набор: пять кнопок по 44px плюс два
- * многоточия — это 292px, а внутри карточки на 270px доступно 254px.
- *
- * Ужимаем пропорции, а не режем слоты дальше: следующими на выход шли бы
- * первая и последняя страницы, а многоточие без них не значит ничего.
- * Тач-цель становится 36×44 — вдвое выше минимума WCAG 2.2 (24×24), тогда
- * как альтернатива (44px и прокрутка) означала бы, что на Galaxy Fold
- * пейджер нужно листать вбок.
- *
- * 320px — не произвольная граница: это ширина, на которой WCAG требует
- * обходиться без горизонтальной прокрутки (reflow при 400% зуме), и там
- * набор помещается как есть.
- */
+/* На очень узком экране сокращаем промежутки и ширину многоточий. */
 @media (max-width: 319px) {
 	.kit-pagination {
 		gap: 2px;
-	}
-
-	.kit-pagination__item {
-		min-width: 36px;
 	}
 
 	.kit-pagination__more {

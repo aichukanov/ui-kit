@@ -138,8 +138,8 @@ withDefaults(
 	display: inline-flex;
 	align-items: flex-start;
 	box-sizing: border-box;
-	min-height: 40px;
-	padding-block: max(0px, calc((40px - 1lh) / 2));
+	min-height: var(--kit-control-height-large);
+	padding-block: max(0px, calc((var(--kit-control-height-large) - 1lh) / 2));
 	font-size: var(--kit-font-size-sm);
 	font-weight: var(--kit-font-weight-medium);
 }
@@ -152,7 +152,7 @@ withDefaults(
 	display: inline-flex;
 	align-items: center;
 	box-sizing: border-box;
-	min-height: 24px;
+	min-height: var(--kit-control-height-small);
 }
 
 /* Шрифт заголовка наследуется от h2/h3. Стрелка остаётся в конце
@@ -161,7 +161,7 @@ withDefaults(
 	--kit-link-color: var(--kit-color-text-heading);
 	display: inline-flex;
 	align-items: center;
-	min-height: 40px;
+	min-height: var(--kit-control-height-large);
 	min-width: 0;
 	max-width: 100%;
 	overflow-wrap: anywhere;
@@ -173,15 +173,25 @@ withDefaults(
 	text-decoration: underline;
 }
 
-.kit-link__arrow {
-	color: var(--kit-color-primary);
-	vertical-align: -0.3em;
-	white-space: nowrap;
+/* Резервируем место для стрелки. Она занимает этот резерв сразу после
+   текста, даже когда длинное слово приходится переносить по буквам. */
+.kit-link--variant-heading > span:has(.kit-link__arrow) {
+	--kit-link-arrow-size: 1.25em;
+	min-width: 0;
+	padding-inline-end: var(--kit-link-arrow-size);
+	hyphens: auto;
+	text-wrap: balance;
 }
 
-/* Не даём браузеру перенести одну стрелку без последнего слова. */
-.kit-link__arrow::before {
-	content: '\2060';
+.kit-link__arrow {
+	display: inline-flex;
+	justify-content: center;
+	align-items: center;
+	width: var(--kit-link-arrow-size);
+	height: 1em;
+	margin-inline-end: calc(-1 * var(--kit-link-arrow-size));
+	vertical-align: middle;
+	color: var(--kit-color-primary);
 }
 
 .kit-link--stretched::after {

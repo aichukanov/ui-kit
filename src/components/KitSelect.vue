@@ -305,12 +305,19 @@ function toggle() {
 	else open();
 }
 
+watch(
+	() => props.disabled,
+	(disabled) => {
+		if (disabled) close();
+	},
+);
+
 onBeforeUnmount(stopTracking);
 
 /* --- выбор -------------------------------------------------------------- */
 
 function pick(option: Option) {
-	if (option.disabled) return;
+	if (props.disabled || !option || option.disabled) return;
 	if (props.multiple) {
 		const next = selectedValues.value.includes(option.value)
 			? selectedValues.value.filter((v) => v !== option.value)
@@ -490,9 +497,12 @@ const inputPlaceholder = computed(() => {
 					>
 						<span class="kit-select__tag-label">{{ opt.label }}</span>
 						<button
+							v-if="!disabled"
 							type="button"
 							class="kit-select__tag-remove"
-							:aria-label="clearLabel || undefined"
+							:aria-label="
+								clearLabel ? `${clearLabel} · ${opt.label}` : opt.label
+							"
 							@click.stop="removeTag(opt.value)"
 						>
 							<KitIconClose />
@@ -609,6 +619,7 @@ const inputPlaceholder = computed(() => {
 							isSelected(option.value),
 							option.label,
 							option.disabled,
+							index,
 						]"
 						class="kit-select__option"
 						:class="{
@@ -646,7 +657,7 @@ const inputPlaceholder = computed(() => {
 	box-sizing: border-box;
 	min-height: var(--kit-select-height);
 	padding: 0 var(--kit-spacing-sm) 0 var(--kit-spacing-md);
-	border: var(--kit-border-width-thin) solid var(--kit-color-border-primary);
+	border: var(--kit-border-width-thin) solid var(--kit-color-text-muted);
 	border-radius: var(--kit-border-radius-md);
 	background-color: var(--kit-color-bg-primary);
 	cursor: pointer;
@@ -656,19 +667,19 @@ const inputPlaceholder = computed(() => {
 }
 
 .kit-select--size-small {
-	--kit-select-height: 24px;
+	--kit-select-height: var(--kit-control-height-small);
 }
 
 .kit-select--size-default {
-	--kit-select-height: 32px;
+	--kit-select-height: var(--kit-control-height-default);
 }
 
 .kit-select--size-large {
-	--kit-select-height: 40px;
+	--kit-select-height: var(--kit-control-height-large);
 }
 
 .kit-select__control:hover {
-	border-color: var(--kit-color-text-light);
+	border-color: var(--kit-color-text-secondary);
 }
 
 .kit-select.is-open .kit-select__control,
@@ -704,7 +715,10 @@ const inputPlaceholder = computed(() => {
 	gap: var(--kit-spacing-xs);
 	flex: 1;
 	min-width: 0;
-	padding: var(--kit-spacing-xs) 0;
+}
+
+.kit-select__value.has-selection {
+	padding-block: var(--kit-spacing-xs);
 }
 
 /*
@@ -716,23 +730,16 @@ const inputPlaceholder = computed(() => {
 .kit-select__input-cell {
 	position: relative;
 	flex: 1;
-	min-width: 60px;
-	/*
-	 * 16px на мобильных: меньший размер заставляет iOS зумить страницу при
-	 * фокусе. На широких экранах возвращаем шкалу контролов.
-	 */
-	font-size: var(--kit-font-size-base);
-}
-
-@media (min-width: 768px) {
-	.kit-select__input-cell {
-		font-size: var(--kit-font-size-sm);
-	}
+	min-width: 0;
+	max-width: 100%;
+	font-size: var(--kit-field-font-size);
+	line-height: 1.25;
 }
 
 .kit-select__input-mirror {
 	display: block;
 	visibility: hidden;
+	overflow: hidden;
 	white-space: pre;
 	/* Высота строки даже при пустом тексте, ширина — чуть больше текста,
 	   под каретку */
@@ -755,8 +762,13 @@ const inputPlaceholder = computed(() => {
 	cursor: inherit;
 }
 
+.kit-select__input:not(:focus) {
+	text-overflow: ellipsis;
+}
+
 .kit-select__input::placeholder {
 	color: var(--kit-color-text-placeholder);
+	opacity: 1;
 }
 
 /*
@@ -813,6 +825,7 @@ const inputPlaceholder = computed(() => {
 
 .kit-select__tag {
 	display: inline-flex;
+	box-sizing: border-box;
 	align-items: center;
 	gap: var(--kit-spacing-xs);
 	max-width: 100%;
@@ -854,6 +867,7 @@ const inputPlaceholder = computed(() => {
 }
 
 .kit-select__clear {
+	opacity: 1;
 	width: 20px;
 	height: 20px;
 	color: var(--kit-color-text-muted);
@@ -875,7 +889,7 @@ const inputPlaceholder = computed(() => {
 .kit-select__arrow {
 	display: inline-flex;
 	flex-shrink: 0;
-	color: var(--kit-color-text-light);
+	color: var(--kit-color-text-muted);
 	font-size: var(--kit-font-size-base);
 	transition: transform var(--kit-transition-base);
 }
